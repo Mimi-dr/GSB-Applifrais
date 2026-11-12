@@ -1,0 +1,96 @@
+/* styles.css — l'habillage, aux couleurs des maquettes (violet GSB, vert d'action, orange d'alerte). */
+
+/* Les couleurs sont des "variables" : on les change ici, tout le site suit. */
+:root {
+  --violet: #6b2fa0;
+  --violet-fonce: #4f2278;
+  --violet-pale: #f3effa;
+  --vert: #1f9d7a;
+  --vert-pale: #e9f8f2;
+  --orange: #d9822b;
+  --orange-pale: #fff4e6;
+  --rouge: #c0392b;
+  --rouge-pale: #fdecea;
+  --texte: #2b2633;
+  --discret: #7a7385;
+  --bord: #e2dbee;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--texte);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--violet-pale); }
+h1 { color: var(--violet); font-size: 1.6rem; }
+h2 { color: var(--violet); font-size: 1.1rem; margin-top: 0; }
+h3 { margin: 1rem 0 .5rem; font-size: 1rem; }
+a { color: var(--violet); }
+
+button {
+  background: var(--violet); color: #fff; border: 0; border-radius: 6px;
+  padding: .55rem 1rem; font: inherit; font-weight: 600; cursor: pointer;
+}
+button:hover { background: var(--violet-fonce); }
+button:disabled { opacity: .5; cursor: default; }
+button.vert { background: var(--vert); }
+button.petit { padding: .3rem .7rem; background: #8a5cc4; }
+button.lien { background: none; color: var(--violet); padding: 0 .3rem; text-decoration: underline; font-weight: 400; }
+button.lien.danger { color: var(--rouge); }
+
+input, select {
+  font: inherit; padding: .5rem; border: 1px solid var(--bord);
+  border-radius: 6px; background: #fff; min-width: 0;
+}
+
+/* --- Barre du haut --- */
+.barre {
+  background: var(--violet-fonce); color: #fff; display: flex; flex-wrap: wrap;
+  justify-content: space-between; align-items: center; gap: .5rem; padding: .8rem 1.2rem;
+}
+.barre .marque { color: #fff; font-weight: 700; text-decoration: none; font-size: 1.1rem; }
+.barre .qui { display: flex; align-items: center; gap: .8rem; }
+.contenu { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+
+/* --- Cartes et mise en page --- */
+.carte { background: #fff; border: 1px solid var(--bord); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }
+.deux-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 760px) { .deux-colonnes { grid-template-columns: 1fr; } }
+.ligne-form { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; }
+.ligne-form input { flex: 1 1 120px; }
+.actions { display: flex; gap: .5rem; margin: 1rem 0; }
+.pied { display: flex; justify-content: space-between; align-items: center; margin-top: .8rem; }
+.discret { color: var(--discret); font-size: .9rem; }
+
+/* --- Connexion --- */
+.page-login { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
+.login { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: .8rem; }
+.login h1 { text-align: center; }
+.login label { display: flex; flex-direction: column; gap: .3rem; font-size: .9rem; }
+
+/* --- Tableau des fiches --- */
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
+th { background: var(--violet); color: #fff; text-align: left; padding: .6rem; }
+td { padding: .6rem; border-bottom: 1px solid var(--bord); }
+.nombre { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Une pastille de couleur par état */
+.etat { padding: .15rem .5rem; border-radius: 999px; font-size: .85rem; background: var(--violet-pale); color: var(--violet); }
+.etat-CL { background: var(--orange-pale); color: var(--orange); }
+.etat-VA, .etat-MP, .etat-RB { background: var(--vert-pale); color: var(--vert); }
+
+/* --- Détail --- */
+.ligne-forfait { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .5rem; }
+.ligne-forfait input { width: 90px; }
+.lignes { list-style: none; padding: 0; margin: 0; }
+.lignes li { display: flex; justify-content: space-between; gap: .5rem; padding: .4rem 0; border-bottom: 1px solid var(--bord); flex-wrap: wrap; }
+
+/* --- Messages --- */
+.erreur { color: var(--rouge); margin: 0; }
+.banniere-erreur { background: var(--rouge-pale); color: var(--rouge); padding: .7rem; border-radius: 6px; margin: .8rem 0; }
+.banniere-info { background: var(--vert-pale); color: var(--vert); padding: .7rem; border-radius: 6px; margin: .8rem 0; }
+
+/* --- Scanner de reçu : vert = lecture fiable, orange = à vérifier --- */
+.scan { border-top: 1px dashed var(--bord); margin-top: 1rem; }
+.proposition { display: flex; flex-direction: column; gap: .5rem; }
+.proposition label { display: flex; flex-direction: column; gap: .2rem; padding: .5rem; border-radius: 6px; border: 1px solid; }
+.proposition .sur { border-color: var(--vert); background: var(--vert-pale); }
+.proposition .a-verifier { border-color: var(--orange); background: var(--orange-pale); }

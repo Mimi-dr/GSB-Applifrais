@@ -1,0 +1,18 @@
+# .gitignore — la liste de ce que Git doit IGNORER (chapitre L.6).
+# Créé AVANT le premier "git add ." : sinon les secrets partent dans l'historique.
+
+# Les dépendances téléchargées par npm : énormes, et recréées par "npm install".
+node_modules/
+
+# Les fichiers de secrets (accès Atlas, clés S3, JWT_SECRET). JAMAIS sur Git.
+.env
+
+# La version "construite" du front (npm run build) : on la régénère, on ne la versionne pas.
+frontend/dist/
+
+# Le modèle de langue téléchargé par tesseract.js au premier OCR (~15 Mo).
+*.traineddata
+
+# Journaux et fichiers système.
+*.log
+.DS_Store

@@ -111,5 +111,5 @@ Les 4 attaques du tableau 8.5 ont été rejouées sur l'API :
 1. Créer ton cluster Atlas (M0, Paris), mettre l'URI dans `backend/.env`, autoriser ton IP.
 2. `npm run seed` puis `npm run dev`.
 3. Pour l'OCR : créer le bucket S3 privé et remplir `S3_BUCKET`, `S3_KEY`, `S3_SECRET`.
-4. Faire **tes** commits (Livrable 12 bis) : le dépôt Git est initialisé, rien n'est encore commité.
-5. Produire les livrables (captures Postman, mongosh, etc.) : ce sont tes preuves pour l'E6.
+4. Faire **tes** commits (Livrable 12 bis), dont au moins un sur une branche de fonctionnalité.
+5. Produire les livrables (captures Postman, mongosh, etc.) : ce sont tes preuves pour l'E6. La liste complète est dans `LIVRABLES.md`.

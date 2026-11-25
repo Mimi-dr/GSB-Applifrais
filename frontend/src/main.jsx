@@ -9,6 +9,7 @@ import Layout from "./components/Layout";
 import Liste from "./components/Liste";
 import Detail from "./components/Detail";
 import NotFound from "./components/NotFound";
+import Addition from "./components/Addition";
 import "./styles.css";
 
 // La garde : pas de jeton → redirection vers /login.
@@ -31,6 +32,8 @@ createRoot(document.getElementById("root")).render(
         <Route element={<Privee><Layout /></Privee>}>
           <Route path="/" element={<Liste />} />
           <Route path="/fiches/:id" element={<Detail />} />
+          {/* Exercice du Livrable 6 bis, hors parcours métier */}
+          <Route path="/exercices/addition" element={<Addition />} />
         </Route>
         {/* Attrape-tout : toute autre URL → page 404 au lieu d'une page blanche */}
         <Route path="*" element={<NotFound />} />

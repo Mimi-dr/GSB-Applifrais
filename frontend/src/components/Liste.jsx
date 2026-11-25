@@ -44,6 +44,17 @@ export default function Liste() {
     }
   }
 
+  // Écran 4 — le comptable valide une fiche clôturée directement depuis la liste (PUT /fiches/:id/valider).
+  async function valider(id) {
+    setErreur(null);
+    try {
+      await FichesAPI.valider(id);
+      charger();  // la fiche passe en "Validée" : on relit la liste depuis la base
+    } catch (err) {
+      setErreur(err.message);  // ex. 409 si quelqu'un l'a déjà validée entre-temps
+    }
+  }
+
   // Les 3 états d'un écran qui charge des données : chargement / erreur / données.
   if (chargement) return <p>Chargement…</p>;
 
@@ -101,10 +112,15 @@ export default function Liste() {
                 {role === "comptable" && <td>{f.visiteur?.prenom} {f.visiteur?.nom}</td>}
                 <td><span className={`etat etat-${f.etat}`}>{ETATS[f.etat]}</span></td>
                 <td className="nombre">{euros(f.total)}</td>
-                <td>
+                <td className="cellule-actions">
                   <Link to={`/fiches/${f._id}`}>
                     {role === "comptable" && f.etat === "CL" ? "Contrôler" : "Ouvrir"}
                   </Link>
+                  {/* Bouton réservé au comptable, seulement sur une fiche clôturée (maquette écran 4).
+                      C'est du confort : la vraie barrière est requireRole("comptable") côté API. */}
+                  {role === "comptable" && f.etat === "CL" && (
+                    <button className="vert petit" onClick={() => valider(f._id)}>Valider</button>
+                  )}
                 </td>
               </tr>
             ))}

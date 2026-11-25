@@ -70,6 +70,8 @@ input, select {
 table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
 th { background: var(--violet); color: #fff; text-align: left; padding: .6rem; }
 td { padding: .6rem; border-bottom: 1px solid var(--bord); }
+.cellule-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+button.petit.vert { background: var(--vert); }
 .nombre { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Une pastille de couleur par état */

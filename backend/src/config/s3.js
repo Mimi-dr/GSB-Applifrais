@@ -4,8 +4,8 @@
 const { S3Client } = require("@aws-sdk/client-s3");
 
 const s3 = new S3Client({
-  region: process.env.S3_REGION,                       // eu-west-3 = Paris (données en Europe, RGPD)
-  endpoint: process.env.S3_ENDPOINT || undefined,      // vide = AWS ; rempli = R2 / MinIO / Scaleway
+  region: process.env.S3_REGION,                       // ici eu-central-003 (Backblaze B2, Europe : RGPD)
+  endpoint: process.env.S3_ENDPOINT || undefined,      // vide = AWS ; rempli = Backblaze B2 / R2 / MinIO
   credentials: {                                       // la clé d'accès + son secret (dans le .env)
     accessKeyId: process.env.S3_KEY || "",
     secretAccessKey: process.env.S3_SECRET || "",

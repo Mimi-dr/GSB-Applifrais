@@ -1,6 +1,6 @@
 # GSB AppliFrais
 
-Gestion des frais des visiteurs médicaux. React · Express · MongoDB Atlas · S3.
+Gestion des frais des visiteurs médicaux. React · Express · MongoDB Atlas · stockage S3 (Backblaze B2).
 
 ## Lancer
 
@@ -22,7 +22,7 @@ Comptes (mot de passe `gsb123`) :
 
 ```
 React (5173) ──► API Express /api/v1 (3000) ──► MongoDB Atlas
-                                            └──► bucket S3 privé (reçus)
+                                            └──► bucket S3 privé Backblaze B2 (reçus)
 ```
 
 ```

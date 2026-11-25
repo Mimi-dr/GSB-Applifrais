@@ -13,7 +13,7 @@ ouvre-les dans l'ordre ci-dessous, chaque ligne importante y est expliquée.
 | `package.json` (racine) | `npm run dev` lance l'API et le front ensemble grâce à `concurrently` (chapitre L.1). |
 | `backend/package.json` | Les scripts `dev` (nodemon, relance auto), `start` (prod), `seed` (jeu de test). |
 | `backend/.env.example` | Les **noms** des variables, sans valeurs : on le versionne. |
-| `backend/.env` | Les vraies valeurs. Un `JWT_SECRET` aléatoire y a été généré. **`MONGODB_URI` est à remplir** avec ta chaîne Atlas. |
+| `backend/.env` | Les vraies valeurs. Un `JWT_SECRET` aléatoire y a été généré. **`MONGODB_URI`** avec ta chaîne Atlas. |
 
 ## Étape 2 — Les données (chapitre 1)
 
@@ -70,6 +70,11 @@ Les rôles sont déclarés dans les routes : tout ce qui est saisie = `visiteur`
 
 Ordre : `config/s3.js` → `services/stockage.js` → `middlewares/upload.js` → `controllers/ocr.controller.js`.
 
+> Choix du fournisseur : **Backblaze B2** (région EU Central), compatible S3 et gratuit jusqu'à 10 Go sans limite de durée
+> (l'offre gratuite AWS s'arrête après 6 mois). Le code n'a pas changé : seul le `.env` (`S3_ENDPOINT`, `S3_REGION`)
+> désigne B2. Programmer contre l'interface S3 standard, c'est pouvoir changer d'hébergeur sans toucher au code.
+> La clé d'API n'a accès qu'à ce bucket (lecture/écriture), sans droit de lister les autres : moindre privilège.
+
 `/analyse` : multer reçoit l'image en mémoire → S3 (clé aléatoire) → tesseract lit le texte → **propose** montant + date.
 Rien n'est enregistré : c'est `POST /lignes` qui enregistre, après vérification par le visiteur.
 `/justificatif` vérifie que la fiche est à toi (ou que tu es comptable) **et** que la clé appartient à cette fiche,
@@ -87,6 +92,10 @@ Ordre : `index.html` → `src/main.jsx` → `src/services/api.js` → `component
 | Écran 4 — Toutes les fiches (comptable) | `Liste.jsx` (même composant, autre rôle) |
 | Écran 5 — Scanner un reçu | `ScanRecu.jsx` (dans `Detail.jsx`) |
 | 6ᵉ écran (Livrable É) | l'historique des états, en bas de `Detail.jsx` |
+| Exercice du Livrable 6 bis | `Addition.jsx`, sur `/exercices/addition` |
+
+> Écran 4 : comme sur la maquette, le comptable a un bouton **Valider** directement dans la liste pour chaque fiche
+> clôturée, en plus du lien « Contrôler » qui ouvre le détail.
 
 > Correction d'un piège du guide dans `api.js` : `http()` appelait `logout()` sur **tout** 401, y compris un mot de
 > passe faux au login. La page se rechargeait et le message rouge n'apparaissait jamais. Désormais on ne déconnecte que si
@@ -108,8 +117,9 @@ Les 4 attaques du tableau 8.5 ont été rejouées sur l'API :
 
 ## Ce qu'il te reste à faire
 
-1. Créer ton cluster Atlas (M0, Paris), mettre l'URI dans `backend/.env`, autoriser ton IP.
-2. `npm run seed` puis `npm run dev`.
-3. Pour l'OCR : créer le bucket S3 privé et remplir `S3_BUCKET`, `S3_KEY`, `S3_SECRET`.
-4. Faire **tes** commits (Livrable 12 bis), dont au moins un sur une branche de fonctionnalité.
-5. Produire les livrables (captures Postman, mongosh, etc.) : ce sont tes preuves pour l'E6. La liste complète est dans `LIVRABLES.md`.
+1. ✅ Cluster Atlas créé, URI dans `backend/.env`, jeu de test inséré.
+2. ✅ Bucket Backblaze B2 privé branché. Testé de bout en bout : photo → B2 → OCR (25,00 € et 12/06/2026 lus,
+   confiance 94 %) → frais confirmé → lien signé 200 pour le propriétaire et le comptable, 403 pour un autre visiteur,
+   401 sans signature.
+3. ✅ Commits faits (Livrable 12 bis), dont un sur la branche `docs/livrables`.
+4. Produire les livrables (captures Postman, mongosh, textes) : ce sont tes preuves pour l'E6. La liste complète est dans `LIVRABLES.md`.

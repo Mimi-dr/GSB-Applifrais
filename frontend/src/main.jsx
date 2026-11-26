@@ -8,6 +8,7 @@ import Login from "./components/Login";
 import Layout from "./components/Layout";
 import Liste from "./components/Liste";
 import Detail from "./components/Detail";
+import Nouvelle from "./components/Nouvelle";
 import NotFound from "./components/NotFound";
 import Addition from "./components/Addition";
 import "./styles.css";
@@ -31,6 +32,8 @@ createRoot(document.getElementById("root")).render(
         {/* Routes privées : Layout (la barre commune) enveloppe Liste et Detail */}
         <Route element={<Privee><Layout /></Privee>}>
           <Route path="/" element={<Liste />} />
+          {/* Route statique : React Router la préfère à /fiches/:id, "nouvelle" n'est donc pas pris pour un id */}
+          <Route path="/fiches/nouvelle" element={<Nouvelle />} />
           <Route path="/fiches/:id" element={<Detail />} />
           {/* Exercice du Livrable 6 bis, hors parcours métier */}
           <Route path="/exercices/addition" element={<Addition />} />

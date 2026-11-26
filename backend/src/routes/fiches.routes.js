@@ -24,6 +24,7 @@ router.delete("/:id/lignes/:ligneId", requireRole("visiteur"), ctrl.supprimerLig
 // upload.single("recu") : multer lit UN fichier envoyé dans le champ nommé "recu".
 router.post("/:id/analyse", requireRole("visiteur"), upload.single("recu"), ocr.analyser);
 router.put("/:id/cloturer", requireRole("visiteur"), ctrl.cloturer);
+router.delete("/:id", requireRole("visiteur"), ctrl.supprimer);  // seulement si la fiche est encore en CR
 
 // Contrôle et paiement : réservés au COMPTABLE (un visiteur ne valide jamais ses propres frais).
 router.put("/:id/valider", requireRole("comptable"), ctrl.valider);

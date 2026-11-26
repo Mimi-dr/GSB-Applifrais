@@ -1,7 +1,7 @@
 // components/Detail.jsx — Écran 3 : le détail d'une fiche, la saisie et les actions (chapitres 6.7 à 6.9).
 
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { FichesAPI, BaremeAPI, getVisiteur } from "../services/api";
 import { ETATS, euros } from "../constantes";
 import ScanRecu from "./ScanRecu";
@@ -16,6 +16,7 @@ function versQuantites(lignesForfait) {
 export default function Detail() {
   const { id } = useParams();            // l'id vient de l'URL /fiches/:id
   const role = getVisiteur()?.role;
+  const navigate = useNavigate();
   const [fiche, setFiche] = useState(null);
   const [bareme, setBareme] = useState([]);          // [{ code, libelle, montant, unite }]
   const [quantites, setQuantites] = useState({});    // { KM: 100, … } en cours de saisie
@@ -73,6 +74,18 @@ export default function Detail() {
     e.preventDefault();
     const maj = await executer(() => FichesAPI.ajouterLigne(fiche._id, ligne), "Frais ajouté");
     if (maj) setLigne(LIGNE_VIDE);  // on vide le formulaire seulement si l'ajout a réussi
+  }
+
+  // DELETE /fiches/:id — puis retour à la liste (la fiche n'existe plus).
+  async function supprimerFiche() {
+    if (!window.confirm(`Supprimer la fiche ${fiche.mois} ? Cette action est définitive.`)) return;
+    setErreur(null);
+    try {
+      await FichesAPI.supprimer(fiche._id);
+      navigate("/");
+    } catch (err) {
+      setErreur(err.message);
+    }
   }
 
   // GET /fiches/:id/justificatif → lien S3 signé, valable 5 minutes.
@@ -166,6 +179,9 @@ export default function Detail() {
       <div className="actions">
         {fiche.etat === "CR" && role === "visiteur" && (
           <button onClick={() => executer(() => FichesAPI.cloturer(fiche._id), "Fiche clôturée")}>Clôturer la fiche</button>
+        )}
+        {fiche.etat === "CR" && role === "visiteur" && (
+          <button className="lien danger" onClick={supprimerFiche}>Supprimer la fiche</button>
         )}
         {fiche.etat === "CL" && role === "comptable" && (
           <button className="vert" onClick={() => executer(() => FichesAPI.valider(fiche._id), "Fiche validée")}>Valider</button>

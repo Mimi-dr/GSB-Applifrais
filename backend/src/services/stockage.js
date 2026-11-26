@@ -3,7 +3,7 @@
 // La fiche ne garde que la CLÉ du fichier (ex. "justificatifs/9f1c….jpg"), jamais l'image.
 
 const crypto = require("crypto");
-const { PutObjectCommand, GetObjectCommand } = require("@aws-sdk/client-s3");
+const { PutObjectCommand, GetObjectCommand, DeleteObjectCommand } = require("@aws-sdk/client-s3");
 const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const s3 = require("../config/s3");
 const AppError = require("../utils/AppError");
@@ -46,4 +46,16 @@ async function lienTemporaire(cle) {
   );
 }
 
-module.exports = { televerser, lienTemporaire };
+// Efface une liste de fichiers (ex. les reçus d'une fiche supprimée).
+// Un fichier par commande DeleteObject : Backblaze B2 gère mal l'effacement groupé (DeleteObjects).
+// Renvoie les clés qui n'ont PAS pu être effacées, pour que l'appelant puisse le signaler.
+async function effacer(cles) {
+  if (cles.length === 0) return [];
+  verifierConfig();
+  const resultats = await Promise.allSettled(
+    cles.map((cle) => s3.send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET, Key: cle })))
+  );
+  return cles.filter((_, i) => resultats[i].status === "rejected");
+}
+
+module.exports = { televerser, lienTemporaire, effacer };

@@ -64,6 +64,7 @@ async function http(path, options = {}) {
     throw err;
   }
 
+  if (res.status === 204) return null;  // 204 = succès sans corps (ex. suppression)
   return res.json();
 }
 
@@ -83,6 +84,7 @@ export const FichesAPI = {
   ajouterLigne: (id, ligne) =>
     http(`/fiches/${id}/lignes`, { method: "POST", body: JSON.stringify(ligne) }),
   supprimerLigne: (id, ligneId) => http(`/fiches/${id}/lignes/${ligneId}`, { method: "DELETE" }),
+  supprimer: (id) => http(`/fiches/${id}`, { method: "DELETE" }),
   cloturer: (id) => http(`/fiches/${id}/cloturer`, { method: "PUT" }),
   valider: (id) => http(`/fiches/${id}/valider`, { method: "PUT" }),
   payer: (id) => http(`/fiches/${id}/payer`, { method: "PUT" }),

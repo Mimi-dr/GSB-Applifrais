@@ -2,21 +2,17 @@
 // Un seul composant, deux rendus selon le rôle (chapitre 6.6).
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FichesAPI, getVisiteur } from "../services/api";
 import { ETATS, euros } from "../constantes";
 
-// Le mois en cours au format "2026-10", pour pré-remplir le champ.
-function moisCourant() {
-  return new Date().toISOString().slice(0, 7);
-}
-
 export default function Liste() {
   const role = getVisiteur()?.role;
+  const navigate = useNavigate();
   const [fiches, setFiches] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState(null);
-  const [mois, setMois] = useState(moisCourant());
+  const [filtreMois, setFiltreMois] = useState("");  // filtrer par mois "2026-06" ("" = tous)
   const [filtre, setFiltre] = useState("");  // comptable : filtrer par état ("" = tous)
 
   // Va chercher les fiches (GET /fiches) et les range dans l'état → le tableau se redessine.
@@ -32,18 +28,6 @@ export default function Liste() {
     charger();
   }, []);
 
-  // Étape 2 — créer une fiche (visiteur).
-  async function creer(e) {
-    e.preventDefault();
-    setErreur(null);
-    try {
-      await FichesAPI.creer(mois);
-      charger();  // on RECHARGE plutôt que deviner : l'écran reflète exactement la base
-    } catch (err) {
-      setErreur(err.message);  // ex. 409 "Doublon : une fiche existe déjà pour ce mois"
-    }
-  }
-
   // Écran 4 — le comptable valide une fiche clôturée directement depuis la liste (PUT /fiches/:id/valider).
   async function valider(id) {
     setErreur(null);
@@ -55,11 +39,25 @@ export default function Liste() {
     }
   }
 
+  // Le visiteur supprime une fiche encore en cours de saisie (DELETE /fiches/:id).
+  async function supprimer(f) {
+    if (!window.confirm(`Supprimer la fiche ${f.mois} ? Cette action est définitive.`)) return;
+    setErreur(null);
+    try {
+      await FichesAPI.supprimer(f._id);
+      charger();
+    } catch (err) {
+      setErreur(err.message);  // ex. 409 si la fiche a été clôturée entre-temps
+    }
+  }
+
   // Les 3 états d'un écran qui charge des données : chargement / erreur / données.
   if (chargement) return <p>Chargement…</p>;
 
-  // Le filtre par état est une valeur DÉRIVÉE (calculée à chaque rendu), pas un état de plus.
-  const affichees = filtre ? fiches.filter((f) => f.etat === filtre) : fiches;
+  // Les filtres (mois, état) donnent une valeur DÉRIVÉE (calculée à chaque rendu), pas un état de plus.
+  const affichees = fiches
+    .filter((f) => !filtreMois || f.mois === filtreMois)
+    .filter((f) => !filtre || f.etat === filtre);
 
   return (
     <div>
@@ -67,19 +65,20 @@ export default function Liste() {
       <h1>{role === "comptable" ? "Toutes les fiches" : "Mes fiches"}</h1>
       {erreur && <div className="banniere-erreur">{erreur}</div>}
 
-      {/* Le formulaire de création n'existe que pour le visiteur */}
-      {role === "visiteur" && (
-        <form className="ligne-form" onSubmit={creer}>
-          <input type="month" value={mois} onChange={(e) => setMois(e.target.value)} required />
-          <button>Nouvelle fiche</button>
-        </form>
-      )}
+      <div className="ligne-form">
+        {/* Filtre par mois, pour les deux rôles */}
+        <label>
+          Mois :{" "}
+          <input type="month" value={filtreMois} onChange={(e) => setFiltreMois(e.target.value)} />
+        </label>
+        {filtreMois && (
+          <button type="button" className="lien" onClick={() => setFiltreMois("")}>Tous les mois</button>
+        )}
 
-      {/* Le comptable peut ne voir que les fiches à valider (état CL) */}
-      {role === "comptable" && (
-        <div className="ligne-form">
+        {/* Le comptable peut aussi ne voir que les fiches à valider (état CL) */}
+        {role === "comptable" && (
           <label>
-            Filtrer :{" "}
+            État :{" "}
             <select value={filtre} onChange={(e) => setFiltre(e.target.value)}>
               <option value="">Tous les états</option>
               {Object.entries(ETATS).map(([code, libelle]) => (
@@ -87,11 +86,20 @@ export default function Liste() {
               ))}
             </select>
           </label>
-        </div>
-      )}
+        )}
+
+        {/* La création se fait sur sa propre page (mois + frais), réservée au visiteur */}
+        {role === "visiteur" && (
+          <button type="button" style={{ marginLeft: "auto" }} onClick={() => navigate("/fiches/nouvelle")}>
+            Nouvelle fiche
+          </button>
+        )}
+      </div>
 
       {affichees.length === 0 ? (
-        <p className="discret">Aucune fiche pour l'instant.</p>
+        <p className="discret">
+          {fiches.length === 0 ? "Aucune fiche pour l'instant." : "Aucune fiche ne correspond au filtre."}
+        </p>
       ) : (
         <table>
           <thead>
@@ -120,6 +128,10 @@ export default function Liste() {
                       C'est du confort : la vraie barrière est requireRole("comptable") côté API. */}
                   {role === "comptable" && f.etat === "CL" && (
                     <button className="vert petit" onClick={() => valider(f._id)}>Valider</button>
+                  )}
+                  {/* Suppression : visiteur, fiche pas encore clôturée. La vraie barrière est côté API (409). */}
+                  {role === "visiteur" && f.etat === "CR" && (
+                    <button className="lien danger" onClick={() => supprimer(f)}>Supprimer</button>
                   )}
                 </td>
               </tr>

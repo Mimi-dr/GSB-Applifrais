@@ -11,6 +11,7 @@ const Fiche = require("../models/fiche.model");
 const asyncHandler = require("../utils/asyncHandler");
 const AppError = require("../utils/AppError");
 const assertId = require("../utils/assertId");
+const { effacer } = require("../services/stockage");
 const {
   creerFicheSchema, ligneHorsForfaitSchema, forfaitSchema,
 } = require("../validators/schemas");
@@ -119,6 +120,26 @@ exports.supprimerLigne = asyncHandler(async (req, res) => {
   if (!ligne) throw new AppError("Ligne introuvable", 404);
   ligne.deleteOne();  // la retire du tableau (effectif au save)
   await sauverEtRepondre(fiche, res);
+});
+
+// DELETE /fiches/:id — le visiteur supprime SA fiche, tant qu'elle n'est pas clôturée (état CR).
+// Une fois clôturée, la fiche entre dans le circuit comptable : elle ne peut plus disparaître.
+exports.supprimer = asyncHandler(async (req, res) => {
+  const fiche = await trouverFiche(req.params.id);
+  verifierProprietaire(fiche, req.user);
+  verifierEtat(fiche, "CR", "Seule une fiche non clôturée peut être supprimée");
+  // On note les clés des reçus AVANT de supprimer la fiche (après, on ne les connaît plus).
+  const recus = fiche.lignesHorsForfait.map((l) => l.justificatif).filter(Boolean);
+  await fiche.deleteOne();
+  // Puis on efface les reçus du stockage. La fiche est déjà supprimée : un échec ici ne doit pas
+  // faire croire au visiteur que la suppression a raté. On le journalise pour nettoyer à la main.
+  try {
+    const restants = await effacer(recus);
+    if (restants.length) console.error("Reçus non effacés du stockage :", restants);
+  } catch (err) {
+    console.error("Effacement des reçus impossible :", err.message, recus);
+  }
+  res.status(204).end();  // 204 = "Supprimé, rien à renvoyer"
 });
 
 // PUT /fiches/:id/cloturer — le visiteur clôture (CR → CL). Il ne pourra plus modifier.

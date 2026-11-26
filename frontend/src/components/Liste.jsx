@@ -127,11 +127,6 @@ export default function Liste() {
           </tbody>
         </table>
       )}
-      <p className="discret">
-        {role === "comptable"
-          ? "Le comptable voit toutes les fiches et peut valider les clôturées."
-          : "Tu ne vois que tes fiches : c'est l'API qui filtre, côté serveur."}
-      </p>
     </div>
   );
 }

@@ -5,6 +5,7 @@
 
 import { useState } from "react";
 import { FichesAPI } from "../services/api";
+import { aujourdhui } from "../constantes";
 
 // Au-dessus de ce score de confiance OCR (0-100), on considère la lecture fiable (vert).
 const SEUIL_CONFIANCE = 70;
@@ -26,7 +27,9 @@ export default function ScanRecu({ ficheId, onAjout }) {
     try {
       const { proposition: p, confiance: c } = await FichesAPI.analyser(ficheId, fichier);
       // Les champs non lus restent vides : le visiteur les complétera.
-      setProposition({ montant: p.montant ?? "", date: p.date ?? "", libelle: "", justificatif: p.justificatif });
+      // Une date lue dans le futur est forcément une erreur de lecture : on la laisse vide aussi.
+      const date = p.date && p.date <= aujourdhui() ? p.date : "";
+      setProposition({ montant: p.montant ?? "", date, libelle: "", justificatif: p.justificatif });
       setConfiance(c);
     } catch (err) {
       setErreur(err.message);  // ex. 503 si S3 n'est pas configuré
@@ -80,7 +83,7 @@ export default function ScanRecu({ ficheId, onAjout }) {
           </label>
           <label className={classe(proposition.date)}>
             Date
-            <input type="date" required value={proposition.date}
+            <input type="date" required max={aujourdhui()} value={proposition.date}
               onChange={(e) => setProposition({ ...proposition, date: e.target.value })} />
           </label>
           <label className="a-verifier">

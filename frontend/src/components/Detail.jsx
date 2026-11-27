@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { FichesAPI, BaremeAPI, getVisiteur } from "../services/api";
-import { ETATS, euros } from "../constantes";
+import { ETATS, euros, aujourdhui } from "../constantes";
 import ScanRecu from "./ScanRecu";
 
 const LIGNE_VIDE = { date: "", libelle: "", montant: "" };
@@ -159,7 +159,7 @@ export default function Detail() {
           {modifiable && (
             <>
               <form className="ligne-form" onSubmit={ajouterLigne}>
-                <input type="date" value={ligne.date} required
+                <input type="date" value={ligne.date} max={aujourdhui()} required
                   onChange={(e) => setLigne({ ...ligne, date: e.target.value })} />
                 <input placeholder="libellé" value={ligne.libelle} required maxLength={100}
                   onChange={(e) => setLigne({ ...ligne, libelle: e.target.value })} />

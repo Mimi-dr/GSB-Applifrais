@@ -12,15 +12,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FichesAPI, BaremeAPI } from "../services/api";
-import { euros } from "../constantes";
+import { euros, aujourdhui, moisCourant } from "../constantes";
 import ScanRecu from "./ScanRecu";
 
 const LIGNE_VIDE = { date: "", libelle: "", montant: "" };
-
-// Le mois en cours au format "2026-10", pour pré-remplir le champ.
-function moisCourant() {
-  return new Date().toISOString().slice(0, 7);
-}
 
 export default function Nouvelle() {
   const navigate = useNavigate();
@@ -57,6 +52,11 @@ export default function Nouvelle() {
   // Crée la fiche puis la remplit, dans l'ordre.
   async function creer() {
     setErreur(null);
+    // Le bouton n'est pas dans un <form> : le "max" du champ mois ne bloque pas tout seul.
+    if (mois > moisCourant()) {
+      setErreur("Le mois de la fiche ne peut pas être dans le futur.");
+      return;
+    }
     setEnvoi(true);
     let fiche = null;
     try {
@@ -87,7 +87,7 @@ export default function Nouvelle() {
       <section className="carte">
         <label className="ligne-forfait">
           <span>Mois de la fiche</span>
-          <input type="month" value={mois} onChange={(e) => setMois(e.target.value)} required
+          <input type="month" value={mois} max={moisCourant()} onChange={(e) => setMois(e.target.value)} required
             style={{ width: "auto" }} />
         </label>
       </section>
@@ -122,7 +122,7 @@ export default function Nouvelle() {
             ))}
           </ul>
           <form className="ligne-form" onSubmit={ajouterLigne}>
-            <input type="date" value={ligne.date} required
+            <input type="date" value={ligne.date} max={aujourdhui()} required
               onChange={(e) => setLigne({ ...ligne, date: e.target.value })} />
             <input placeholder="libellé" value={ligne.libelle} required maxLength={100}
               onChange={(e) => setLigne({ ...ligne, libelle: e.target.value })} />

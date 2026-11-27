@@ -164,3 +164,70 @@ tbody tr:hover { background: var(--fond); }
 .proposition label { display: flex; flex-direction: column; gap: .25rem; padding: .7rem; border-radius: 12px; border: 1.5px solid; }
 .proposition .sur { border-color: var(--vert); background: var(--vert-pale); }
 .proposition .a-verifier { border-color: var(--orange); background: var(--orange-pale); }
+
+/* --- Navigation (barre du haut) --- */
+.onglets { display: flex; gap: .3rem; margin-right: auto; margin-left: 1rem; }
+.onglets a {
+  color: var(--discret); text-decoration: none; font-weight: 600; font-size: .92rem;
+  padding: .4rem .9rem; border-radius: 999px; transition: background .15s ease, color .15s ease;
+}
+.onglets a:hover { background: var(--rose-pale); color: var(--rose-fonce); }
+.onglets a.active { background: var(--rose-voile); color: var(--rose-fonce); }
+
+/* --- Statistiques ---
+   Deux séries : rose = forfait, bleu = hors forfait (paire vérifiée lisible pour les daltoniens).
+   Le texte reste dans les couleurs de texte ; la couleur ne sert qu'aux barres et pastilles. */
+:root { --serie-1: #e8487f; --serie-2: #257de0; --repere: #f3e4ea; --axe: #e3c9d4; }
+.serie-1 { background: var(--serie-1); }
+.serie-2 { background: var(--serie-2); }
+
+.tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
+.tuile {
+  background: #fff; border: 1px solid var(--bord); border-radius: var(--rayon); box-shadow: var(--ombre);
+  padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .2rem;
+}
+.tuile-titre { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--discret); }
+.tuile-valeur { font-size: 1.7rem; font-weight: 800; letter-spacing: -.02em; color: var(--texte); }
+
+.legende { display: flex; gap: 1.2rem; font-size: .85rem; color: var(--discret); margin-bottom: .8rem; }
+.legende span, .infobulle span { display: inline-flex; align-items: center; gap: .4rem; }
+.pastille { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+
+/* Colonnes par mois */
+.zone-colonnes { display: flex; gap: .6rem; height: 220px; }
+.axe-y {
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end;
+  font-size: .75rem; color: var(--discret); font-variant-numeric: tabular-nums;
+  min-width: 56px; margin: -.5em 0;  /* centre chaque graduation sur sa ligne de repère */
+}
+.colonnes { position: relative; flex: 1; display: flex; align-items: flex-end; border-bottom: 1px solid var(--axe); }
+.repere { position: absolute; left: 0; right: 0; border-top: 1px solid var(--repere); pointer-events: none; }
+.colonne { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; outline: none; border-radius: 8px; }
+.colonne.active { background: var(--rose-pale); }
+.pile {
+  position: relative; width: min(60%, 34px); display: flex; flex-direction: column; gap: 2px;
+  border-radius: 4px 4px 0 0; overflow: hidden;
+}
+.segment { min-height: 2px; }
+.infobulle {
+  position: absolute; bottom: calc(100% - 3rem); left: 60%; z-index: 5; width: max-content;
+  background: #fff; border: 1px solid var(--bord); border-radius: 12px; box-shadow: var(--ombre-forte);
+  padding: .6rem .8rem; display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; pointer-events: none;
+}
+.infobulle.gauche { left: auto; right: 60%; }
+.infobulle-total { border-top: 1px solid var(--bord); padding-top: .25rem; }
+.axe-x { display: flex; margin-left: calc(56px + .6rem); margin-top: .4rem; }
+.axe-x span { flex: 1; text-align: center; font-size: .75rem; color: var(--discret); white-space: nowrap; }
+@media (max-width: 600px) { .axe-x span:nth-child(odd) { visibility: hidden; } }
+
+.vue-tableau { margin-top: 1rem; }
+.vue-tableau summary { cursor: pointer; color: var(--rose); font-weight: 600; font-size: .9rem; }
+.vue-tableau table { margin-top: .6rem; box-shadow: none; }
+
+/* Barres horizontales */
+.barres { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .7rem; }
+.barres li { display: grid; grid-template-columns: minmax(90px, 32%) 1fr auto; align-items: center; gap: .7rem; }
+.barre-libelle { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barre-piste { height: 12px; background: var(--rose-pale); border-radius: 4px; overflow: hidden; }
+.barre-remplie { display: block; height: 100%; background: var(--serie-1); border-radius: 0 4px 4px 0; }
+.barre-valeur { font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }

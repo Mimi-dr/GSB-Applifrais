@@ -11,6 +11,7 @@ import Detail from "./components/Detail";
 import Nouvelle from "./components/Nouvelle";
 import NotFound from "./components/NotFound";
 import Addition from "./components/Addition";
+import Stats from "./components/Stats";
 import "./styles.css";
 
 // La garde : pas de jeton → redirection vers /login.
@@ -35,6 +36,8 @@ createRoot(document.getElementById("root")).render(
           {/* Route statique : React Router la préfère à /fiches/:id, "nouvelle" n'est donc pas pris pour un id */}
           <Route path="/fiches/nouvelle" element={<Nouvelle />} />
           <Route path="/fiches/:id" element={<Detail />} />
+          {/* Statistiques : visiteur (les siennes) et comptable (toutes) */}
+          <Route path="/stats" element={<Stats />} />
           {/* Exercice du Livrable 6 bis, hors parcours métier */}
           <Route path="/exercices/addition" element={<Addition />} />
         </Route>

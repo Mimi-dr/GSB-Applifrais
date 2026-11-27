@@ -41,7 +41,7 @@ backend/src/
 frontend/src/
   main.jsx            routeur + garde
   services/api.js     appels réseau centralisés
-  components/         Login · Layout · Liste · Detail · ScanRecu · NotFound
+  components/         Login · Layout · Liste · Detail · Nouvelle · ScanRecu · Stats · NotFound
 ```
 
 ## Routes
@@ -63,5 +63,6 @@ frontend/src/
 | PUT | /fiches/:id/valider | comptable | CL → VA |
 | PUT | /fiches/:id/payer | comptable | VA → MP |
 | PUT | /fiches/:id/rembourser | comptable | MP → RB |
+| GET | /stats/tableau-de-bord | connecté | visiteur : ses chiffres · comptable : tous + par visiteur |
 | GET | /stats/par-type, /stats/par-mois | comptable | agrégations |
 | GET | /bareme | connecté | tarifs actifs |

@@ -100,6 +100,11 @@ export const FichesAPI = {
   justificatif: (id, cle) => http(`/fiches/${id}/justificatif?cle=${encodeURIComponent(cle)}`),
 };
 
+// Visiteur : ses propres chiffres ; comptable : tous les visiteurs (le serveur décide selon le jeton).
+export const StatsAPI = {
+  tableauDeBord: () => http("/stats/tableau-de-bord"),
+};
+
 export const BaremeAPI = {
   lister: () => http("/bareme"),
 };

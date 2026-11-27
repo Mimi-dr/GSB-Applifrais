@@ -9,7 +9,10 @@ import { FichesAPI } from "../services/api";
 // Au-dessus de ce score de confiance OCR (0-100), on considère la lecture fiable (vert).
 const SEUIL_CONFIANCE = 70;
 
-// props : ficheId (la fiche concernée) et onAjout (fonction du parent, appelée avec la fiche à jour).
+// props : ficheId (la fiche concernée) et onAjout (fonction du parent).
+//  - AVEC ficheId (écran Détail) : "Confirmer" enregistre la ligne, onAjout reçoit la fiche à jour.
+//  - SANS ficheId (écran Nouvelle, fiche pas encore créée) : rien n'est envoyé, onAjout reçoit
+//    la ligne confirmée { date, libelle, montant, justificatif } ; le parent l'enverra à la création.
 export default function ScanRecu({ ficheId, onAjout }) {
   const [fichier, setFichier] = useState(null);
   const [proposition, setProposition] = useState(null);  // { montant, date, libelle, justificatif }
@@ -36,9 +39,13 @@ export default function ScanRecu({ ficheId, onAjout }) {
     e.preventDefault();
     setErreur(null);
     try {
-      // La MÊME route que l'ajout manuel : les valeurs confirmées + la clé du reçu dans S3.
-      const maj = await FichesAPI.ajouterLigne(ficheId, proposition);
-      onAjout(maj);           // on prévient le parent (Detail) qui affiche la fiche à jour
+      if (ficheId) {
+        // La MÊME route que l'ajout manuel : les valeurs confirmées + la clé du reçu dans S3.
+        const maj = await FichesAPI.ajouterLigne(ficheId, proposition);
+        onAjout(maj);         // on prévient le parent (Detail) qui affiche la fiche à jour
+      } else {
+        onAjout(proposition); // le parent (Nouvelle) la garde en attente jusqu'à la création
+      }
       setProposition(null);   // et on remet le scanner à zéro
       setFichier(null);
     } catch (err) {

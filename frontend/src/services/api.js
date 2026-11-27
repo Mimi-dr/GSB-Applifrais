@@ -90,10 +90,11 @@ export const FichesAPI = {
   payer: (id) => http(`/fiches/${id}/payer`, { method: "PUT" }),
   rembourser: (id) => http(`/fiches/${id}/rembourser`, { method: "PUT" }),
   // Le reçu part dans un FormData, sous le nom "recu" attendu par multer côté API.
+  // Sans id (écran de création, fiche pas encore créée) → POST /fiches/analyse.
   analyser: (id, fichier) => {
     const fd = new FormData();
     fd.append("recu", fichier);
-    return http(`/fiches/${id}/analyse`, { method: "POST", body: fd });
+    return http(id ? `/fiches/${id}/analyse` : "/fiches/analyse", { method: "POST", body: fd });
   },
   // encodeURIComponent : la clé contient un "/", on l'encode pour l'URL.
   justificatif: (id, cle) => http(`/fiches/${id}/justificatif?cle=${encodeURIComponent(cle)}`),

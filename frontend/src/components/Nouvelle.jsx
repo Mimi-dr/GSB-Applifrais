@@ -5,12 +5,15 @@
 //   1. POST /fiches              → crée la fiche du mois (409 si elle existe déjà)
 //   2. PUT  /fiches/:id/forfait  → enregistre les quantités forfaitisées
 //   3. POST /fiches/:id/lignes   → une fois par frais hors forfait
+// Un reçu peut être scanné dès cette page : la photo part tout de suite dans S3 (POST /fiches/analyse),
+// et la ligne confirmée garde la clé du reçu ; elle est envoyée avec les autres à l'étape 3.
 // Ensuite on ouvre le détail de la fiche (où l'on peut encore scanner un reçu, clôturer…).
 
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FichesAPI, BaremeAPI } from "../services/api";
 import { euros } from "../constantes";
+import ScanRecu from "./ScanRecu";
 
 const LIGNE_VIDE = { date: "", libelle: "", montant: "" };
 
@@ -113,7 +116,7 @@ export default function Nouvelle() {
           <ul className="lignes">
             {lignes.map((l, i) => (
               <li key={i}>
-                <span>{new Date(l.date).toLocaleDateString("fr-FR")} · {l.libelle} · <b>{euros(Number(l.montant))}</b></span>
+                <span>{new Date(l.date).toLocaleDateString("fr-FR")} · {l.libelle} · <b>{euros(Number(l.montant))}</b>{l.justificatif && " · 📎 reçu"}</span>
                 <button type="button" className="lien danger" onClick={() => retirerLigne(i)}>supprimer</button>
               </li>
             ))}
@@ -127,7 +130,7 @@ export default function Nouvelle() {
               onChange={(e) => setLigne({ ...ligne, montant: e.target.value })} />
             <button>+ Ajouter</button>
           </form>
-          <p className="discret">Le scan de reçu sera disponible une fois la fiche créée.</p>
+          <ScanRecu onAjout={(l) => setLignes([...lignes, l])} />
         </section>
       </div>
 

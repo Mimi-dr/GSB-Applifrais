@@ -57,6 +57,7 @@ frontend/src/
 | POST | /fiches/:id/lignes | visiteur propriétaire, CR | ajoute un frais hors forfait |
 | DELETE | /fiches/:id/lignes/:ligneId | visiteur propriétaire, CR | retire un frais |
 | POST | /fiches/:id/analyse | visiteur propriétaire, CR | OCR d'un reçu (propose, n'enregistre rien) |
+| POST | /fiches/analyse | visiteur | OCR d'un reçu avant la création de la fiche (propose, n'enregistre rien) |
 | GET | /fiches/:id/justificatif?cle= | propriétaire ou comptable | lien S3 signé 5 min |
 | PUT | /fiches/:id/cloturer | visiteur propriétaire | CR → CL |
 | PUT | /fiches/:id/valider | comptable | CL → VA |

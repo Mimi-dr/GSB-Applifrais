@@ -18,6 +18,8 @@ router.get("/:id/justificatif", ocr.justificatif);
 
 // Saisie : réservée au VISITEUR (le comptable ne saisit jamais à la place d'un visiteur).
 router.post("/", requireRole("visiteur"), ctrl.creer);
+// Scanner un reçu AVANT que la fiche existe (écran de création) : propose, n'enregistre rien.
+router.post("/analyse", requireRole("visiteur"), upload.single("recu"), ocr.analyserSansFiche);
 router.put("/:id/forfait", requireRole("visiteur"), ctrl.majForfait);
 router.post("/:id/lignes", requireRole("visiteur"), ctrl.ajouterLigne);
 router.delete("/:id/lignes/:ligneId", requireRole("visiteur"), ctrl.supprimerLigne);

@@ -36,21 +36,33 @@ exports.analyser = asyncHandler(async (req, res) => {
   if (!fiche) throw new AppError("Fiche introuvable", 404);
   if (String(fiche.visiteur) !== req.user.id) throw new AppError("Accès refusé", 403);  // anti-IDOR
   if (fiche.etat !== "CR") throw new AppError("Fiche non modifiable", 409);
+  res.json(await lireRecu(req.file));
+});
 
+// POST /fiches/analyse (champ fichier "recu") → { proposition, confiance }
+// Depuis l'écran de création : la fiche n'existe pas encore. La ligne (avec la clé du reçu)
+// sera enregistrée par POST /fiches/:id/lignes juste après la création de la fiche.
+exports.analyserSansFiche = asyncHandler(async (req, res) => {
+  if (!req.file) throw new AppError("Aucune image reçue", 400);
+  res.json(await lireRecu(req.file));
+});
+
+// Le cœur du scan, commun aux deux routes. Rien n'est enregistré en base.
+async function lireRecu(fichier) {
   // 1. On range la photo dans S3 → on récupère sa clé.
-  const cle = await televerser(req.file.buffer, req.file.mimetype);
+  const cle = await televerser(fichier.buffer, fichier.mimetype);
   // 2. On lit le texte de l'image en français ("fra"). data.text = le texte, data.confidence = 0 à 100.
-  const { data } = await Tesseract.recognize(req.file.buffer, "fra");
-  // 3. On PROPOSE (rien n'est enregistré). Le front affichera vert (sûr) ou orange (à vérifier).
-  res.json({
+  const { data } = await Tesseract.recognize(fichier.buffer, "fra");
+  // 3. On PROPOSE. Le front affichera vert (sûr) ou orange (à vérifier).
+  return {
     proposition: {
       montant: extraireMontant(data.text),
       date: extraireDate(data.text),
       justificatif: cle,
     },
     confiance: Math.round(data.confidence),
-  });
-});
+  };
+}
 
 // GET /fiches/:id/justificatif?cle=... → { url } : un lien signé valable 5 minutes.
 exports.justificatif = asyncHandler(async (req, res) => {
